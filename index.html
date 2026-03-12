@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Idegen Nyelvi Képleírás Gyakorló</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        .container { max-width: 900px; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center; }
+        select, button { padding: 10px 20px; font-size: 16px; border-radius: 5px; border: 1px solid #ddd; margin: 10px; cursor: pointer; }
+        button { background-color: #2c3e50; color: white; border: none; transition: 0.3s; }
+        button:hover { background-color: #34495e; }
+        .image-container { display: flex; justify-content: space-around; flex-wrap: wrap; margin-top: 20px; gap: 20px; }
+        .image-box { flex: 1; min-width: 300px; }
+        img { width: 100%; height: 250px; object-fit: cover; border-radius: 8px; border: 3px solid #eee; }
+        .questions { text-align: left; background: #eef2f3; padding: 15px; border-left: 5px solid #2c3e50; margin-top: 20px; display: none; }
+        #timer { font-size: 2em; font-weight: bold; margin: 20px 0; color: #e74c3c; font-family: monospace; }
+        .controls { margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Képleírás Gyakorló</h2>
+    
+    <div class="controls">
+        <label for="topic">Válassz témát:</label>
+        <select id="topic">
+            <option value="family">Család (Family)</option>
+            <option value="friendship">Barátság (Friendship)</option>
+            <option value="travel">Utazás (Travel)</option>
+            <option value="shopping">Vásárlás (Shopping)</option>
+            <option value="cooking">Főzés (Cooking)</option>
+        </select>
+        <button onclick="startExercise()">Gyakorlás indítása</button>
+    </div>
+
+    <div id="timer">00:00</div>
+    <button onclick="toggleTimer()" id="timerBtn" style="display:none;">Stopper Indítása</button>
+
+    <div class="image-container" id="imageArea">
+        </div>
+
+    <div class="questions" id="questionArea">
+        <h3>Segítő kérdések a leíráshoz:</h3>
+        <ul id="questionList"></ul>
+    </div>
+</div>
+
+<script>
+    let timerInterval;
+    let seconds = 0;
+    let timerRunning = false;
+
+    const questionsData = {
+        family: ["Who are the people in the picture and what is their relationship?", "What are they doing together at the moment?", "How would you describe the atmosphere of this scene?"],
+        friendship: ["Where are these friends and what are they celebrating or discussing?", "What qualities make a good friend based on this image?", "How do the people feel in this situation?"],
+        travel: ["What kind of destination is shown in the picture?", "What activities can tourists do in this place?", "What are the advantages and disadvantages of traveling to such a location?"],
+        shopping: ["What is being bought in this picture and where?", "Do you prefer traditional shopping or online shopping, and why?", "How does the person in the image feel about their purchase?"],
+        cooking: ["What ingredients and tools can you see on the table?", "Is this a healthy meal they are preparing? Why?", "Who usually cooks in your family and what is your favorite dish?"]
+    };
+
+    function startExercise() {
+        const topic = document.getElementById('topic').value;
+        const imageArea = document.getElementById('imageArea');
+        const questionArea = document.getElementById('questionArea');
+        const questionList = document.getElementById('questionList');
+        const timerBtn = document.getElementById('timerBtn');
+
+        // Képek frissítése (Unsplash véletlenszerű képek a kulcsszó alapján)
+        imageArea.innerHTML = `
+            <div class="image-box"><img src="https://source.unsplash.com/featured/?${topic},people&sig=${Math.random()}" alt="Kép 1"></div>
+            <div class="image-box"><img src="https://source.unsplash.com/featured/?${topic}&sig=${Math.random()}" alt="Kép 2"></div>
+        `;
+
+        // Kérdések generálása
+        questionList.innerHTML = "";
+        questionsData[topic].forEach(q => {
+            let li = document.createElement('li');
+            li.textContent = q;
+            questionList.appendChild(li);
+        });
+
+        questionArea.style.display = "block";
+        timerBtn.style.display = "inline-block";
+        resetTimer();
+    }
+
+    function toggleTimer() {
+        const btn = document.getElementById('timerBtn');
+        if (!timerRunning) {
+            timerRunning = true;
+            btn.textContent = "Stopper Leállítása";
+            btn.style.backgroundColor = "#e74c3c";
+            timerInterval = setInterval(() => {
+                seconds++;
+                updateTimerDisplay();
+            }, 1000);
+        } else {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            btn.textContent = "Stopper Folytatása";
+            btn.style.backgroundColor = "#2c3e50";
+        }
+    }
+
+    function resetTimer() {
+        clearInterval(timerInterval);
+        seconds = 0;
+        timerRunning = false;
+        updateTimerDisplay();
+        document.getElementById('timerBtn').textContent = "Stopper Indítása";
+        document.getElementById('timerBtn').style.backgroundColor = "#2c3e50";
+    }
+
+    function updateTimerDisplay() {
+        const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+        const secs = (seconds % 60).toString().padStart(2, '0');
+        document.getElementById('timer').textContent = `${mins}:${secs}`;
+    }
+</script>
+
+</body>
+</html>
